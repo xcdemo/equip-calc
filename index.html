@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://open.api.nexon.com data:; connect-src https://open.api.nexon.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="캐릭터의 스탯과 장비를 조회하고, 장비를 바꿨을 때 데미지가 얼마나 달라지는지 계산합니다.">
+<title>장비 교체 효율 계산기</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>장비 교체 효율 계산기</h1>
+  <p>캐릭터를 조회하고, 장비를 바꿨을 때 데미지가 얼마나 달라지는지 계산합니다.</p>
+</header>
+<main>
+  <form id="lookup">
+    <label>NEXON Open API 키
+      <input id="key" type="password" autocomplete="off" spellcheck="false" required>
+    </label>
+    <label>캐릭터 이름
+      <input id="name" type="text" autocomplete="off" maxlength="20" required>
+    </label>
+    <button id="go" type="submit">조회</button>
+    <div class="keyrow">
+      <label class="check"><input id="remember" type="checkbox"> 이 브라우저에 키 저장</label>
+      <button id="forget" type="button" class="link">저장한 키 지우기</button>
+    </div>
+    <p class="note">키는 <a href="https://openapi.nexon.com/" target="_blank" rel="noopener noreferrer">NEXON Open API</a>에서 직접 발급받아 넣으세요. 키는 넥슨 API로만 전송되고, 이 사이트 운영자에게는 전달되지 않습니다. 공용 PC에서는 저장하지 마세요.</p>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <div id="result" hidden>
+    <section class="who">
+      <img id="face" alt="" width="96" height="96">
+      <div><h2 id="who"></h2><p id="sub"></p></div>
+    </section>
+
+    <section>
+      <h2>주요 스탯</h2>
+      <dl id="stats"></dl>
+      <p class="note">조회한 순간의 값입니다. 켜져 있던 버프와 장착 중인 프리셋이 포함됩니다.</p>
+    </section>
+
+    <section>
+      <h2>교체 효율</h2>
+      <p class="note">새 장비로 바꿨을 때 늘거나 줄어드는 양을 넣으세요. 줄어들면 음수로 넣습니다.</p>
+      <form id="calc">
+        <label><span id="mainLabel">최종 주스탯</span><input name="main" type="number" step="1" value="0"></label>
+        <label><span id="atkLabel">최종 공격력</span><input name="atk" type="number" step="1" value="0"></label>
+        <label><span>데미지 + 보스 데미지 (%)</span><input name="dmg" type="number" step="0.1" value="0"></label>
+        <label><span>크리티컬 데미지 (%)</span><input name="crit" type="number" step="0.1" value="0"></label>
+        <label><span>방어율 무시 (%)</span><input name="ied" type="number" step="0.1" min="-99" max="99" value="0"></label>
+        <label><span>보스 방어율 (%)</span><input name="def" type="number" step="10" min="0" value="380"></label>
+      </form>
+      <p id="out" role="status" aria-live="polite"></p>
+      <details>
+        <summary>계산 방법과 한계</summary>
+        <ul>
+          <li>데미지 = (주스탯×4 + 부스탯) × 공격력 × (1 + 데미지 + 보스 데미지) × (1.35 + 크리티컬 데미지) × (1 − 보스 방어율 × 남은 방어율)</li>
+          <li>주스탯과 공격력은 % 옵션까지 반영된 최종 증가량을 넣어야 합니다.</li>
+          <li>방어율 무시는 출처 하나의 값으로 보고 곱연산합니다. 여러 줄이면 하나로 합친 값을 넣으세요.</li>
+          <li>크리티컬 확률은 100%로 봅니다. 스킬 자체의 추가 효과, 재사용 대기시간, 세트 효과 변화는 자동으로 반영하지 않습니다.</li>
+          <li>제논과 데몬어벤져는 스탯 공식이 달라 주스탯 항목을 쓸 수 없습니다.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section>
+      <h2>장착 장비</h2>
+      <ul id="items"></ul>
+    </section>
+  </div>
+</main>
+<footer>
+  <p>Data based on NEXON Open API</p>
+  <p>넥슨이 운영하거나 보증하는 서비스가 아닙니다. <a href="privacy.html">개인정보처리방침</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
